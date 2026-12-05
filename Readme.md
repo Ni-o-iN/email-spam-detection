@@ -25,11 +25,11 @@ A machine learning classification project that identifies spam messages using Lo
 
 ## 🎯 About the Project
 
-This project demonstrates **text classification** using machine learning. It classifies SMS messages as either spam or ham (not spam) using Logistic Regression with TF-IDF text vectorization. The model achieves 96.4% accuracy and is deployed as an interactive web application where users can test their own messages.
+This project demonstrates **text classification** using machine learning. It classifies SMS messages as either spam or ham (not spam) using Logistic Regression with TF-IDF text vectorization. The model achieves 98.4% accuracy and is deployed as an interactive web application where users can test their own messages.
 
 ## ✨ Features
 
-- 🤖 **Logistic Regression Classifier** - 96.4% accuracy on test data
+- 🤖 **Logistic Regression Classifier** - 98.4% accuracy on test data
 - 📊 **Interactive Dashboard** - Test messages in real-time
 - 📈 **Model Evaluation** - Confusion matrix, precision, recall metrics
 - 💬 **Text Preprocessing** - TF-IDF vectorization for text analysis
@@ -64,14 +64,14 @@ Users can input any message and receive instant classification with confidence s
    
    **Windows:**
    ```bash
-   python -m venv venv
-   venv\Scripts\activate
+   python -m venv .venv
+   .venv\Scripts\activate
    ```
    
    **Mac/Linux:**
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate
+   python3 -m venv .venv
+   source .venv/bin/activate
    ```
 
 3. **Install dependencies:**
@@ -118,7 +118,7 @@ Detailed metrics for both spam and ham classes including F1-scores.
 **Spam:**
 ```
 CONGRATULATIONS! You won $1000! Click here NOW!
-FREE iPhone! Limited time offer! Act now!
+FREE entry to win a new iPhone! Text WIN to 80086 now!
 ```
 
 **Ham:**
@@ -133,25 +133,25 @@ Can you send me the report when you have time?
 
 | Metric | Value |
 |--------|-------|
-| **Accuracy** | 96.4% |
-| **Spam Precision** | 100% |
-| **Spam Recall** | 73.2% |
-| **Ham Precision** | 96.0% |
-| **Ham Recall** | 100% |
+| **Accuracy** | 98.4% |
+| **Spam Precision** | 95.2% |
+| **Spam Recall** | 92.6% |
+| **Ham Precision** | 98.9% |
+| **Ham Recall** | 99.3% |
 
 ### Confusion Matrix Analysis
 
 ```
                 Predicted
              Ham    Spam
-Actual Ham   966      0      ← Perfect! No ham marked as spam
-     Spam     40    109      ← 40 spam messages missed
+Actual Ham   959      7      ← Only 7 of 966 ham messages marked as spam
+     Spam     11    138      ← 11 spam messages missed
 ```
 
 **Key Insights:**
-- ✅ **Zero false positives** - No legitimate messages marked as spam
-- ⚠️ **27% spam missed** - 40 out of 149 spam messages not caught
-- 💡 **Trade-off**: Better to let some spam through than block important emails
+- ✅ **93% of spam caught** - 138 out of 149 spam messages detected
+- ✅ **Very few false positives** - 7 legitimate messages (0.7%) marked as spam
+- 💡 **Trade-off**: Slightly more false positives in exchange for catching far more spam
 
 ### Why This Performance?
 
@@ -159,9 +159,13 @@ Actual Ham   966      0      ← Perfect! No ham marked as spam
 - 86.6% Ham (4,825 messages)
 - 13.4% Spam (747 messages)
 
-The model learned ham patterns better due to more examples. This is acceptable for a spam filter because:
-1. **False positives are worse** (blocking important emails) - We have 0!
-2. **False negatives are acceptable** (spam in inbox is annoying but not critical)
+Without countermeasures, the model learns ham patterns better because it sees far more examples. The first version had zero false positives but missed 27% of all spam. Two changes improved this:
+1. **`class_weight="balanced"`** - Spam examples get a higher weight during training, raising spam recall from 80% to 93%
+2. **Stratified train/test split** - Both sets keep the same spam/ham ratio
+
+**No data leakage:** TF-IDF and the classifier are combined in a scikit-learn `Pipeline`, so the vectorizer is fitted on the training data only.
+
+**Limitation:** The model is trained on SMS messages, so typical email marketing spam is recognized less reliably than SMS-style spam (prize notifications, "text WIN to ...").
 
 ## 🛠️ Technologies
 
